@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/wthueb/linkarr/compare/v0.1.1...v0.1.2) (2026-12-18)
+
+
+### Features
+
+* add tvcharts ([a5e8c6c](https://github.com/wthueb/linkarr/commit/a5e8c6c424a50a4e56c28712e81a3b29b0d9c554))
+
 ## [0.1.1](https://github.com/wthueb/linkarr/compare/v0.1.0...v0.1.1) (2026-11-16)
 
 
