@@ -6,6 +6,7 @@ A small Chrome Manifest V3 extension that connects movie and TV content pages on
 - Per-instance custom icon URLs, including distinct HD/4K icons. Icons are downloaded once, rasterized, and cached locally.
 - Compact instance icons beside the page title, showing only instances for the current media type. IMDb uses its main `h1`, TMDB its header title `h2`, TVDB `#series_title`, and MDBList its main title heading.
 - Arr icons are working native **add/search links immediately**, without API access. With an optional API key, background library checks silently update each link to the existing title’s **detail page** when found. Clicking never waits for a lookup; middle-click and copy-link work normally. It does not open a video player or a local filesystem path.
+- TVCharts opens episode rating charts for TV series with an IMDb ID. The **TC** badge needs no setup and appears even without any configured instances.
 - Seerr icons immediately open TMDB-backed title pages or IMDb/TVDB/title searches. An optional Seerr API key quietly resolves searches to exact title pages; no requests are submitted.
 - Connection testing, local-only settings, and a popup for pausing page links or opening your servers.
 
@@ -27,7 +28,7 @@ Alternatively, enable the included `.envrc` with direnv. Node 24 and pnpm 10 are
 2. Choose **Load unpacked** and select this project's `dist/` directory.
 3. In Linkarr settings, add your instances and select the service. **API keys are optional**; Arr keys (Settings → General → Security) enable automatic links to existing library titles. A Seerr key (Settings → General) enables exact title resolution from external IDs or an unambiguous title/year search.
 4. Save settings. If you configured API keys, approve host access for automatic library checks, or decline and keep using add/search links. Instances without keys do not need API host access.
-5. Visit a supported movie or series detail page and choose an instance icon beside the title. Hover an icon to see its instance name.
+5. Visit a supported movie or series detail page and choose a link beside the title. Hover an icon to see its destination.
 
 Instance URLs may include ports and reverse-proxy base paths, such as `http://localhost:7878` or `https://media.example.com/radarr`. Linkarr preserves configured base paths for every service, but Seerr does not officially support subfolder hosting; use a subdomain where possible. Preserving the prefix cannot fix an incompatible Seerr proxy setup. Do not include `/api`, `/movie`, or `/add/new`. Use HTTPS outside a trusted local network. Self-signed certificates must be trusted by Chrome; Linkarr never disables certificate validation. Reverse proxies must allow API-key authentication without an interactive login or redirect.
 

@@ -10,6 +10,7 @@ export interface MediaLink extends PublicInstance {
 export interface PageLinks {
   enabled: boolean;
   instances: MediaLink[];
+  tvcharts: string | null;
 }
 
 export function seerrSearchTerm(media: Media): string {
@@ -46,6 +47,10 @@ export function pageLinks(settings: Settings, media: Media): PageLinks {
   const publicInstances = publicSettings(settings).instances;
   return {
     enabled: settings.enabled,
+    tvcharts:
+      settings.enabled && media.kind === "series" && media.ids.imdb
+        ? `https://tvcharts.co/show/${media.ids.imdb}`
+        : null,
     instances: settings.enabled
       ? settings.instances.flatMap((instance, index) => {
           const visible = publicInstances[index];

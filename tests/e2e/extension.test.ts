@@ -491,6 +491,12 @@ for (const source of [
           : 'h1[data-testid="hero__pageTitle"]';
     await expect(page.locator(`${heading} > #linkarr-panel`)).toBeVisible();
     await expect(page.locator("#linkarr-panel")).toHaveCSS("position", "static");
+    const tvcharts = page.getByRole("link", { name: "TVCharts", exact: true });
+    if (source.series) {
+      await expect(tvcharts).toHaveAttribute("href", "https://tvcharts.co/show/tt0903747");
+    } else {
+      await expect(tvcharts).toHaveCount(0);
+    }
     const target = `${origin}/${source.series ? "sonarr/series/breaking-bad" : "radarr/movie/arrival-329865"}`;
     await expect(
       page.getByRole("link", { name: source.series ? "TV" : "Movies HD", exact: true }),

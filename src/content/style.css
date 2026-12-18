@@ -52,6 +52,9 @@ a:focus-visible {
 .seerr {
   background: #c4a0ef;
 }
+.tvcharts {
+  background: #9cd6b4;
+}
 .icon img {
   position: absolute;
   inset: 0;

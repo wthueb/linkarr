@@ -115,6 +115,14 @@ describe("immediate navigation URLs", () => {
         .instances[0]?.checkLibrary,
     ).toBe(false);
   });
+  it("links TVCharts only for enabled series with an IMDb ID", () => {
+    const settings = { version: 1 as const, enabled: true, instances: [] };
+    const series: Media = { kind: "series", title: "A show", ids: { imdb: "tt13111078" } };
+    expect(pageLinks(settings, series).tvcharts).toBe("https://tvcharts.co/show/tt13111078");
+    expect(pageLinks(settings, { ...series, ids: { tvdb: "81189" } }).tvcharts).toBeNull();
+    expect(pageLinks(settings, movie).tvcharts).toBeNull();
+    expect(pageLinks({ ...settings, enabled: false }, series).tvcharts).toBeNull();
+  });
   it("does not expose links when the extension is disabled", () => {
     expect(
       pageLinks({ version: 1, enabled: false, instances: [instance] }, movie).instances,

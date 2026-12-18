@@ -17,7 +17,8 @@ export function renderPanel(
   const instances = settings.instances.filter(
     (instance) => instance.enabled && supportsMedia(instance.service, media.kind),
   );
-  if (!instances.length) return null;
+  if (!instances.length && !settings.tvcharts) return null;
+  const mediaTitle = media.title;
   const host = doc.createElement("span");
   host.id = PANEL_ID;
   const shadow = host.attachShadow({ mode: "open" });
@@ -27,27 +28,46 @@ export function renderPanel(
   const actions = doc.createElement("span");
   actions.className = "actions";
   actions.setAttribute("role", "group");
-  actions.setAttribute("aria-label", "Open in Radarr, Sonarr, or Seerr");
-  const checks: (() => void)[] = [];
-  for (const instance of instances) {
+  actions.setAttribute("aria-label", "Title links");
+
+  function appendLink(
+    name: string,
+    href: string,
+    service: string,
+    badge: string,
+    iconData?: string,
+  ) {
     const button = doc.createElement("a");
-    button.href = instance.href;
+    button.href = href;
     button.target = "_blank";
     button.rel = "noopener noreferrer";
-    button.title = `Open ${media.title} in ${instance.name}`;
-    button.setAttribute("aria-label", instance.name);
+    button.title = `Open ${mediaTitle} in ${name}`;
+    button.setAttribute("aria-label", name);
     const icon = doc.createElement("span");
-    icon.className = `icon ${instance.service}`;
+    icon.className = `icon ${service}`;
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = SERVICE_BADGES[instance.service];
-    if (instance.iconData) {
+    icon.textContent = badge;
+    if (iconData) {
       const image = doc.createElement("img");
-      image.src = instance.iconData;
+      image.src = iconData;
       image.alt = "";
       image.addEventListener("error", () => image.remove());
       icon.append(image);
     }
     button.append(icon);
+    actions.append(button);
+    return button;
+  }
+
+  const checks: (() => void)[] = [];
+  for (const instance of instances) {
+    const button = appendLink(
+      instance.name,
+      instance.href,
+      instance.service,
+      SERVICE_BADGES[instance.service],
+      instance.iconData,
+    );
     if (instance.checkLibrary) {
       checks.push(() => {
         void resolve(instance.id, media)
@@ -57,8 +77,8 @@ export function renderPanel(
           .catch(() => null);
       });
     }
-    actions.append(button);
   }
+  if (settings.tvcharts) appendLink("TVCharts", settings.tvcharts, "tvcharts", "TC");
   shadow.append(actions);
   title.prepend(host);
   for (const check of checks) check();

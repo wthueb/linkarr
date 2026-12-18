@@ -76,6 +76,19 @@ describe("instant inline links", () => {
     expect(anchors()[0]?.href).toContain("/add/new?term=");
     expect(resolve).not.toHaveBeenCalled();
   });
+  it("renders a standalone TVCharts link without a library check", () => {
+    const current: Media = { kind: "series", title: "A show", ids: { imdb: "tt13111078" } };
+    const resolve = vi.fn();
+    const standalone = pageLinks({ ...settings, instances: [] }, current);
+    renderPanel(document, standalone, current, resolve, title);
+    const [link] = anchors();
+    expect(anchors()).toHaveLength(1);
+    expect(link?.href).toBe("https://tvcharts.co/show/tt13111078");
+    expect(link?.getAttribute("aria-label")).toBe("TVCharts");
+    expect(link?.target).toBe("_blank");
+    expect(link?.rel).toBe("noopener noreferrer");
+    expect(resolve).not.toHaveBeenCalled();
+  });
   it.each([null, new Error("Access denied")])(
     "silently preserves the initial link when a lookup cannot resolve: %s",
     async (result) => {
@@ -135,14 +148,15 @@ describe("instant inline links", () => {
         title,
       );
       const buttons = anchors();
-      const button = buttons.at(-1);
+      const button = buttons.find((link) => link.getAttribute("aria-label") === "Seerr");
       expect(button?.href).toBe(`${seerr.baseUrl}/search?query=imdb%3Att1234567`);
       expect(button?.getAttribute("aria-label")).toBe("Seerr");
       expect(button?.querySelector(".icon.seerr")?.textContent).toBe("E");
       expect(button?.target).toBe("_blank");
       expect(button?.rel).toBe("noopener noreferrer");
-      expect(button?.parentElement?.getAttribute("aria-label")).toContain("Seerr");
-      expect(buttons).toHaveLength(kind === "movie" ? 3 : 2);
+      expect(buttons.map((link) => link.getAttribute("aria-label"))).toEqual(
+        kind === "movie" ? [instance.name, "4K", "Seerr"] : ["Sonarr", "Seerr", "TVCharts"],
+      );
       await vi.waitFor(() =>
         expect(button?.href).toBe(`${seerr.baseUrl}/${kind === "movie" ? "movie" : "tv"}/123`),
       );
